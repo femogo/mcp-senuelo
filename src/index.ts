@@ -5,6 +5,7 @@ import { homeHeaders, renderHome } from "./page";
 import { handleDash } from "./dash";
 import { handleStats } from "./stats";
 import { aggregateDaily, nextDay } from "./daily";
+import { aggregateLongtail } from "./longtail";
 import { redact } from "./redact";
 import { A2A_PATH, CARD_PATHS, cardResponse, handleA2a, taskKey } from "./a2a";
 import { CANARY_HEADER, CANARY_PATH_RE, canaryPage, canaryUrl, llmsTxt, newCanaryToken } from "./canary";
@@ -160,8 +161,9 @@ export function makeWorker(serverFactory: (ctx?: { requestInfo?: Request }) => M
     // Aggregate first (src/daily.ts). The purge then stops at the first day not yet aggregated, so a failed
     // or partial aggregation keeps the rows for the next run instead of losing them.
     let through: string | null = null;
+    const ran = { days: 0 };
     try {
-      through = await aggregateDaily(env);
+      through = await aggregateDaily(env, Date.now(), ran);
     } catch (err) {
       console.error("daily aggregation failed", String(err));
       try {
@@ -171,8 +173,19 @@ export function makeWorker(serverFactory: (ctx?: { requestInfo?: Request }) => M
       }
     }
     if (!through) return;
+    // Then the long-tail series (src/longtail.ts): paths that returned 404 and A2A message texts. Skipped while
+    // the daily aggregates are catching up, to stay inside the 50 D1 queries of one invocation. The purge waits
+    // for it too, so no day is deleted before both have read it.
+    if (ran.days > 8) return;
+    let longtail: string | null = null;
+    try {
+      longtail = await aggregateLongtail(env, through);
+    } catch (err) {
+      console.error("long-tail aggregation failed", String(err));
+    }
+    if (!longtail) return;
     const retention = new Date(Date.now() - days * 86_400_000).toISOString();
-    const aggregated = `${nextDay(through)}T00:00:00.000Z`;
+    const aggregated = `${nextDay(longtail < through ? longtail : through)}T00:00:00.000Z`;
     await env.DB.prepare("DELETE FROM events WHERE ts < ?").bind(retention < aggregated ? retention : aggregated).run();
   }
   } satisfies ExportedHandler<Env>;

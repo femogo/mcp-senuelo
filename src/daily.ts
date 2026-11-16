@@ -107,8 +107,9 @@ export function cellsFromAgg(rows: Agg[]): Cell[] {
   return cells;
 }
 
-// Aggregates the pending days and returns the last day aggregated so far (null if none).
-export async function aggregateDaily(env: Env, now = Date.now()): Promise<string | null> {
+// Aggregates the pending days and returns the last day aggregated so far (null if none). `out.days` receives the
+// number of days aggregated in this run, so the caller can tell how much of the query budget is left.
+export async function aggregateDaily(env: Env, now = Date.now(), out?: { days: number }): Promise<string | null> {
   const state = await env.DB.prepare(
     "SELECT (SELECT value FROM kv WHERE key = 'daily_through') AS t, (SELECT MAX(day) FROM daily) AS m, " +
     "(SELECT substr(MIN(ts), 1, 10) FROM events) AS f"
@@ -131,6 +132,7 @@ export async function aggregateDaily(env: Env, now = Date.now()): Promise<string
       ).bind(day, new Date(now).toISOString())
     ]);
     through = day;
+    if (out) out.days++;
   }
   return through;
 }

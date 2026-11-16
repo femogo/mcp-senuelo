@@ -37,6 +37,10 @@
   "vars": {
     "PUBLIC_HOSTNAME": "mcp.cribalo.com",
     "RETENTION_DAYS": "90",
+    // A2A message texts (table a2a_texts): kept this many days after a text was last received.
+    "A2A_TEXT_RETENTION_DAYS": "730",
+    // Optional first day (YYYY-MM-DD) from which A2A texts are kept; empty = from the oldest row still stored.
+    "A2A_TEXTS_FROM": "",
     "MAX_BODY_BYTES": "32768",
     "MAX_FIELD_CHARS": "2000",
     "CONTACT": "contact@cribalo.com"

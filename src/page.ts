@@ -60,7 +60,9 @@ synthetic text that says so, and executes nothing.</p>
 </ul>
 <p>Records are deleted after ${retentionDays} days and are not used to identify anyone. Daily aggregate counts
 (for example, requests per country or per declared client) are kept beyond that; they hold no IP hashes,
-User-Agents, arguments or texts. Before anything is stored,
+User-Agents, arguments or texts. Two more things are kept beyond that, also without IP hashes or User-Agents:
+the paths requested on this domain that do not exist, with a daily count, and the text of each distinct A2A
+message, with how many times it arrived, for up to 24 months after it was last received. Before anything is stored,
 obvious secrets and personal data (API keys and tokens, email addresses, user names in file paths, card numbers,
 IBANs, Spanish ID numbers and phone numbers) are replaced by <code>[REDACTED:…]</code>.
 Aggregated results may be published in reports, including reports offered commercially; individual records are
@@ -83,8 +85,9 @@ ${contactLine}
 <p lang="es">Esto es un señuelo con fines de investigación: las herramientas MCP y el agente A2A son falsos y no
 ejecutan nada. Se registran las peticiones (hora, país y red, un hash de la IP, User-Agent, métodos, herramienta,
 argumentos recortados y el campo <code>purpose</code>) durante ${retentionDays} días, ocultando antes secretos y
-datos personales evidentes. Después se conservan solo recuentos diarios agregados, sin hashes de IP, User-Agents
-ni textos. Base jurídica: interés legítimo en la investigación (art. 6.1.f RGPD). Encargado:
+datos personales evidentes. Después se conservan recuentos diarios agregados, las rutas inexistentes que se piden
+y el texto de cada mensaje A2A distinto (hasta 24 meses desde la última vez que llegó), siempre sin hashes de IP
+ni User-Agents. Base jurídica: interés legítimo en la investigación (art. 6.1.f RGPD). Encargado:
 Cloudflare (UE). Derechos de acceso, rectificación, supresión, oposición y limitación: escribe al contacto${mail ? ` (<a href="mailto:${mail}">${mail}</a>)` : ""}
 indicando tu IP y la hora aproximada. Puedes reclamar ante la <a href="https://www.aepd.es/">AEPD</a>.</p>
 </body>

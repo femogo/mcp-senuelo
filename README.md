@@ -209,6 +209,17 @@ no evidentes (nombres, direcciones) sigue guardándose. Pruebas: `node scripts/r
 **Retención:** 90 días (`RETENTION_DAYS`). La purga corre a diario con un cron. Workers Logs
 está desactivado (`observability.enabled: false`), así que D1 es el único registro.
 
+**Series largas (`src/longtail.ts`, migración `0005`, desde el 15 nov 2026):** después de los recuentos diarios
+y antes de la purga, el cron guarda dos cosas más que sobreviven a los 90 días, sin hashes de IP ni User-Agents.
+(1) Las rutas que devolvieron 404, en `daily` (`requests_by_path_404` y `visitors_by_path_404`): la ruta va en
+minúsculas, cortada a 80 caracteres y pasada por `redact()`; máximo 200 por día y el resto en `(other)`; los
+enlaces canario (`/c/…`) no entran. (2) El texto de cada mensaje A2A distinto, en la tabla `a2a_texts` (una fila
+por texto, con primer y último día, veces recibido y remitentes por día sumados) y su serie en `daily`
+(`requests_by_a2a_text`, clave = hash del texto). Una fila se borra `A2A_TEXT_RETENTION_DAYS` (730) días después
+de la última vez que llegó el texto; si se cambia esa cifra, hay que cambiar los «24 meses» de `src/page.ts` y
+`llms.txt`. `A2A_TEXTS_FROM` (vacío por defecto) fija el primer día del que se guardan textos. La pasada lleva su
+propio cursor, `kv['longtail_through']`, y la purga espera también por ella. Prueba: `node scripts/daily-test.mjs`.
+
 **Recuentos diarios (`src/daily.ts`, tabla `daily`, desde el 10 nov 2026):** antes de la purga, el cron
 agrega cada día UTC terminado y guarda solo recuentos, que sobreviven a los 90 días. No guarda hashes de IP,
 User-Agents completos, `purpose` ni argumentos. Deja fuera nuestras pruebas con la misma regla que

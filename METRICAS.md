@@ -95,3 +95,10 @@ Sesiones (duración, peticiones por sesión), orden de los métodos, tiempo hast
   sobre `events`, como estaba previsto. Diferencia declarada: en `daily`, un visitante cuenta como nuestro
   si tiene una fila marcada ese mismo día UTC, no en todo el periodo. Las celdas con menos de 5 visitantes
   se guardan pero no se publican. `/stats.json` pasa a guardar su cálculo en D1 5 minutos (mismas cifras).
+- 15 nov 2026: el cron guarda dos series más antes de la purga (`src/longtail.ts`, migración `0005`): las rutas
+  que devuelven 404 (`daily`: `requests_by_path_404`, `visitors_by_path_404`) y el texto de cada mensaje A2A
+  distinto (tabla `a2a_texts` y `daily`: `requests_by_a2a_text`), sin hashes de IP ni User-Agents. No cambia
+  ninguna métrica ni la definición de visitante; M1–M9 se calculan sobre `events`. Es **exploratorio** y se
+  decidió después de leer en producción los mensajes A2A de la primera semana, así que nada de lo que salga de
+  estas series vale como resultado confirmatorio. Las celdas con menos de 5 visitantes se guardan pero no se
+  publican. Desde esta fecha el aviso de `/` y `llms.txt` dice que esos textos se conservan hasta 24 meses.

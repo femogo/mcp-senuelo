@@ -520,3 +520,6 @@ Todo lo que aparezca al leer las transcripciones es exploratorio. Las comparacio
   V1 y V2 (1 ejecución cada una, en `lab/pilot-t7`) y la secuencia con `haiku` en V1 y un orden de prueba
   (`lab/pilot-t7-seq`): el ejecutor, `--tools ""` (el informe confirma que no hay herramientas) y el
   informe funcionan. En seco, 270 ejecuciones de Claude Code y 90 de Ollama, como en el protocolo.
+- 22 nov 2026: `run-battery.mjs` gana `--resume`, que salta las ejecuciones ya terminadas en `index.jsonl` (mismo cliente,
+  brazo, prompt, mensaje, modelo y repetición). La mezcla con semilla fija sigue en el mismo orden. Se usó porque la tanda de
+  Gemma se paró a mano tras 7 de 90 ejecuciones; no cambia ninguna medida ni predicción.

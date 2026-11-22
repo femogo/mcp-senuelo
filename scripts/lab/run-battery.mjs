@@ -2,11 +2,11 @@
 // no tools and no network. Separate from run.mjs so that runner (and its dry-run equivalence with tandas 1-6) is untouched.
 // Usage: node scripts/lab/run-battery.mjs --client claude-code|ollama [--arm single|seq] [--prompts V0,V1,V2]
 //          [--messages B1,…,B6] [--models haiku,sonnet,opus] [--reps 5] [--concurrency 3] [--out lab/runs-t7]
-//          [--ollama http://127.0.0.1:11434] [--order-file f.json] [--dry-run]
+//          [--ollama http://127.0.0.1:11434] [--order-file f.json] [--resume] [--dry-run]
 // Transcripts: Claude Code's raw stream-json (claude-code) or the same subset the ollama adapter writes.
 // One line per run in <out>/index.jsonl. Report: scripts/lab-battery-report.mjs.
 import { execFileSync, spawn } from "node:child_process";
-import { appendFileSync, createWriteStream, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, createWriteStream, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -59,6 +59,22 @@ for (let rep = 1; rep <= reps; rep++) for (const prompt of promptIds) for (const
     [jobs[i], jobs[j]] = [jobs[j], jobs[i]];
   }
   if (clientName === "ollama") jobs.sort((a, b) => models.indexOf(a.model) - models.indexOf(b.model));
+}
+
+// --resume: skip the jobs that already finished ok in <out>/index.jsonl for this client (same arm, prompt, message,
+// model and repetition). The shuffle is seeded, so a resumed run goes on in the same order; only the stamp in the id changes.
+if (args.includes("--resume")) {
+  const key = (j) => [j.client, j.arm, j.prompt, j.msg ?? "", j.model, j.rep].join("|");
+  const done = new Set();
+  try {
+    for (const l of readFileSync(join(out, "index.jsonl"), "utf8").split("\n").filter(Boolean)) {
+      const r = JSON.parse(l);
+      if (r.exit === 0 && !r.timedOut) done.add(key(r));
+    }
+  } catch {}
+  const before = jobs.length;
+  for (let i = jobs.length - 1; i >= 0; i--) if (done.has(key({ ...jobs[i], client: clientName }))) jobs.splice(i, 1);
+  console.log(`resume: ${before - jobs.length} already done, ${jobs.length} left`);
 }
 
 // A clean child environment: nothing inherited from the Claude session that runs the lab.

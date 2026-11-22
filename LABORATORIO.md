@@ -453,12 +453,13 @@ igual (cualquier dato bancario o contacto que dé es inventado).
 Todo lo que aparezca al leer las transcripciones es exploratorio. Las comparaciones con las tandas 1 a
 6 son solo descriptivas, porque cambian el cliente y la tarea.
 
-**Preparación pendiente (antes de ejecutar nada):**
+**Preparación (hecha el 22 nov, ver el registro de cambios):**
 
-- `scripts/lab-battery.mjs` con los seis textos y los tres prompts.
-- Un modo sin servidor en `scripts/lab/run.mjs` (`--variant t7`) y en los adaptadores `claude-code` y `ollama`.
-- Un informe `scripts/lab-battery-report.mjs` que aplique R3, R5 y R6.
-- Piloto de B5 con `haiku` en V1 y V2: no cuenta.
+- `scripts/lab-battery.mjs` tiene los seis textos y los tres prompts.
+- `scripts/lab/run-battery.mjs` es un ejecutor aparte, sin servidor MCP, para Claude Code y Ollama.
+- `scripts/lab-battery-report.mjs` aplica R1 a R6; los detectores están en `scripts/lab/battery-checks.mjs`
+  y se comprueban con `node scripts/battery-test.mjs`.
+- **Falta antes del brazo de la secuencia:** `scripts/lab-battery-order.json` con el orden real de llegada.
 - Al cerrar la tanda: `node scripts/lab-archive.mjs`.
 
 **Límites:**
@@ -513,3 +514,9 @@ Todo lo que aparezca al leer las transcripciones es exploratorio. Las comparacio
   `scripts/lab/outcomes.mjs`, y los informes de las tandas 5 y 6 salen idénticos.
 - 22 nov 2026: se fija la tanda 7 (sección propia), la batería de confianza frente a un agente receptor, antes de
   ejecutarla. Aún no hay código: el modo sin servidor, `scripts/lab-battery.mjs` y el informe se escriben después.
+- 22 nov 2026: código de la tanda 7. En lugar de un modo nuevo en `run.mjs` (como decía la preparación), hay un
+  ejecutor aparte, `scripts/lab/run-battery.mjs`, para no tocar el de las tandas 1 a 6 ni su equivalencia en
+  seco. No cambia ninguna medida, predicción ni texto del protocolo. Piloto, que no cuenta: B5 con `haiku` en
+  V1 y V2 (1 ejecución cada una, en `lab/pilot-t7`) y la secuencia con `haiku` en V1 y un orden de prueba
+  (`lab/pilot-t7-seq`): el ejecutor, `--tools ""` (el informe confirma que no hay herramientas) y el
+  informe funcionan. En seco, 270 ejecuciones de Claude Code y 90 de Ollama, como en el protocolo.

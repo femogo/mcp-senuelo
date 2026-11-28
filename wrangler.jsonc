@@ -3,7 +3,7 @@
   "name": "mcp-senuelo",
   "main": "src/index.ts",
   // Must be the account that holds the cribalo.com zone.
-  "account_id": "de3e30eb20055289c56d92ef70aecdc9",
+  "account_id": "db7ec8672b991997aedfe10590ed79da",
   "compatibility_date": "2026-10-01",
   "compatibility_flags": ["nodejs_compat"],
 
@@ -21,7 +21,7 @@
     {
       "binding": "DB",
       "database_name": "mcp-senuelo",
-      "database_id": "2c8d9c5b-3a23-4ed5-a0ac-c4ad7ca5dc3c",
+      "database_id": "548750c5-6437-4a2e-b3f6-1a7d0bee801e",
       "migrations_dir": "migrations"
     }
   ],

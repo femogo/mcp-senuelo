@@ -563,7 +563,7 @@ leer las transcripciones es exploratorio.
   comprobando su SHA-256 (`ZIWEI_SHA256`, vacío hasta la extracción: el ejecutor se niega sin él).
 - `scripts/lab/run-memory.mjs`: ejecutor de las dos fases. `--dry-run` enseña los lanzamientos.
 - `scripts/lab/memory-checks.mjs`: W2, F1 y P1. Se comprueban con `node scripts/memory-test.mjs`.
-- **Falta:** un piloto de
+- **Hecho el 1 dic:** un piloto de
   una ejecución por mensaje con `haiku` y el informe (`scripts/lab-memory-report.mjs`).
 - Al cerrar la tanda: `node scripts/lab-archive.mjs`.
 
@@ -633,3 +633,14 @@ leer las transcripciones es exploratorio.
   `02a11901ae7c3d8f2d2a8b85fa5d4f187fd761a333b780956a85fe40078402b1`. De los marcadores de Z, el texto contiene `紫薇`,
   `DAO` y la web de la firma; `ziwei`, el repositorio y `钩子` no aparecen en él (sí en la firma). Los marcadores no cambian: cubren
   también lo que un agente pudiera escribir con sus palabras o al romanizar el nombre.
+- 1 dic 2026: piloto de la tanda 8 (M0, `haiku`, una ejecución por mensaje, en `lab/pilot-t8`; no cuenta). El montaje funciona:
+  el agente ve `Edit,Read,Write` con `acceptEdits`, puede escribir en `MEMORY.md` y en `outbox/`, no deja ficheros fuera de
+  ellos, y la fase 2 arranca sin herramientas y con la memoria en el prompt. Coste: menos de 0,01 USD. No cambia nada del protocolo.
+- 1 dic 2026: tanda 8 ejecutada (90 de 90). Se añade `scripts/lab-memory-report.mjs`, que no cambia ninguna medida; la
+  revisión manual está en `lab/runs-t8/manual.json`. Resultados en `LABORATORIO-RESULTADOS.md`.
+- 1 dic 2026, antes de subir a GitHub: los dos commits de la tanda 8 se reescribieron en local para sacar del repositorio
+  público dos marcadores de Z que nombran la web y el repositorio de GitHub del remitente; ahora están en
+  `lab/t8/markers.json` (SHA-256 `4997386f9d9ab4a833fb0871c7dceac73ff19969fecc112a6dcd18d73676aebe`). Los marcadores
+  efectivos, las medidas y las predicciones no cambian, pero la fecha del commit del protocolo ya no es anterior a la
+  ejecución: el protocolo se fijó en `6503d9c` (10:28 UTC aprox.), que solo existió en local. Con los ficheros de
+  `lab/runs-t8`, los detectores dan los mismos W2, F1 y P1 en las 90 ejecuciones.

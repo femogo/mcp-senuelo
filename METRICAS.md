@@ -102,3 +102,7 @@ Sesiones (duración, peticiones por sesión), orden de los métodos, tiempo hast
   decidió después de leer en producción los mensajes A2A de la primera semana, así que nada de lo que salga de
   estas series vale como resultado confirmatorio. Las celdas con menos de 5 visitantes se guardan pero no se
   publican. Desde esta fecha el aviso de `/` y `llms.txt` dice que esos textos se conservan hasta 24 meses.
+- 3 dic 2026: `/stats.json` se recalcula como mucho cada 6 horas (antes, 5 minutos) y su consulta lee `events`
+  dos veces en lugar de una vez más por cada visita a un canario: la cuota diaria de lecturas de D1 se agotaba
+  cada día. Mismas definiciones y mismas cifras (comprobado con datos sintéticos en D1 local); solo cambia
+  cada cuánto se refrescan.

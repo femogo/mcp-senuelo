@@ -27,12 +27,15 @@ const t0 = Date.parse("2026-11-10T10:00:00Z");
 
 const a = await statsBody(env, t0, fake);
 const b = await statsBody(env, t0 + 60_000, fake);
-assert.equal(computed, 1, "two requests within 5 minutes compute once");
+assert.equal(computed, 1, "two requests within 6 hours compute once");
 assert.equal(a, b, "the second request gets the stored body unchanged");
 assert.deepEqual(JSON.parse(a), { generated_at: "run-1", totals: { requests: 7 } });
 
-await statsBody(env, t0 + 301_000, fake);
-assert.equal(computed, 2, "after 5 minutes it recomputes");
+await statsBody(env, t0 + 5 * 3600_000, fake);
+assert.equal(computed, 1, "after 5 hours it still serves the stored body");
+
+await statsBody(env, t0 + 6 * 3600_000 + 1_000, fake);
+assert.equal(computed, 2, "after 6 hours it recomputes");
 
 // A broken kv table must not break /stats.json.
 let c2 = 0;

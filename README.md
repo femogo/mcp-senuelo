@@ -251,9 +251,12 @@ versión de cliente empiece por `test-`. También quedan fuera las visitas a enl
 para esos visitantes. La definición `scope` de la propia respuesta lo explica. Los tests
 (`npm test`, `npm run test:a2a`) mandan siempre un User-Agent `senuelo-*`. El User-Agent `node` no es
 regla, porque también lo usan crawlers de terceros. Una prueba manual sin esas marcas (por ejemplo,
-con `curl`) sí cuenta. No incluye hashes de IP, User-Agents, argumentos ni textos. Se guarda 5 minutos
+con `curl`) sí cuenta. No incluye hashes de IP, User-Agents, argumentos ni textos. Se guarda 6 horas
 en la caché de cada centro de datos (Cache API) y, detrás, en D1 (`kv['stats']`): así el cálculo, que recorre
-`events` entero, se hace como mucho una vez cada 5 minutos en total y no una vez por centro de datos. Sus
+`events` entero dos veces, se hace como mucho una vez cada 6 horas en total y no una vez por centro de datos.
+D1 cobra cada fila leída y el plan gratuito da 5 millones al día: con 5 minutos y una subconsulta por visita
+a un canario, este cálculo llegó a leer unos 150.000 filas por vez y a agotar la cuota a diario (28 nov–2 dic
+2026). Con la tabla llena (90 días, unas 180.000 filas), cuatro cálculos al día leen unos 1,4 millones. Sus
 peticiones no se registran. Prueba: `node scripts/stats-test.mjs`. criba.cribalo.com lo lee por un
 *service binding* para sus cifras en vivo.
 

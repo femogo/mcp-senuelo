@@ -70,7 +70,7 @@ never shared or sold. Every tool asks for a <code>purpose</code> field: what goe
 appreciate an honest answer.</p>
 <p>The server does not request <em>sampling</em> or <em>elicitation</em> and returns no instructions to agents.</p>
 <p>Aggregate figures (totals only, no IP hashes or texts) are published at <a href="/stats.json">/stats.json</a>,
-refreshed every 5 minutes. They feed the live figures on <a href="https://criba.cribalo.com/">criba</a>.</p>
+refreshed every 6 hours. They feed the live figures on <a href="https://criba.cribalo.com/">criba</a>.</p>
 
 <h2>Data protection</h2>
 <p>Controller: the owner of cribalo.com (contact below). Legal basis: legitimate interest in research on how AI

@@ -1,14 +1,22 @@
 // Public aggregate figures (GET /stats.json): totals only, no IP hashes, user agents, arguments or texts.
 // The body is cached at the edge for CACHE_SECONDS per data centre and, behind that, in D1 (kv['stats']), so the
-// full scans of `events` run at most about once per CACHE_SECONDS in total, not once per data centre.
+// scans of `events` run at most about once per CACHE_SECONDS in total, not once per data centre.
+// D1 bills every row a query reads (free tier: 5 million a day), so the query reads `events` twice and no more:
+// one pass for our own visitors and the canary links issued to them, one pass for the totals.
 // Requests to it are not logged.
 import { OWN_ROW, VISITOR } from "./own.ts"; // with .ts so Node can import this module in scripts/stats-test.mjs
-const CACHE_SECONDS = 300;
+const CACHE_SECONDS = 6 * 3600; // 6 hours: at a full 90-day window, ~4 full computes a day stay far below the quota
 const CACHE_KEY = "https://stats.internal/mcp-senuelo/v1";
 
 const A2A_SEND = "('SendMessage','message/send','SendStreamingMessage','message/stream')";
 
-const SQL = `WITH own AS (SELECT DISTINCT ${VISITOR} AS v FROM events WHERE ${OWN_ROW}),
+// `cand` is the only extra pass: our own rows plus every row that issued a canary link. `own_notes` keeps the
+// issuing rows of our own visitors, a few dozen, so each canary visit is checked against those and not
+// against the whole table (a correlated LIKE over `events` per visit made this query read ~150,000 rows).
+const SQL = `WITH cand AS MATERIALIZED (SELECT ${VISITOR} AS v, ${OWN_ROW} AS is_own, note FROM events
+  WHERE ${OWN_ROW} OR note LIKE '%canary:%'),
+own AS (SELECT DISTINCT v FROM cand WHERE is_own),
+own_notes AS MATERIALIZED (SELECT note FROM cand WHERE note LIKE '%canary:%' AND v IN (SELECT v FROM own)),
 e AS (SELECT * FROM events WHERE kind <> 'rejected' AND ${VISITOR} NOT IN (SELECT v FROM own))
 SELECT
   MIN(ts) AS since,
@@ -23,8 +31,7 @@ SELECT
   COUNT(DISTINCT CASE WHEN kind = 'a2a' THEN ${VISITOR} END) AS a2a_visitors,
   SUM(kind = 'a2a' AND rpc_method IN ${A2A_SEND} AND purpose IS NOT NULL) AS a2a_messages,
   COUNT(DISTINCT CASE WHEN note = 'canary-hit' AND NOT EXISTS (
-    SELECT 1 FROM events i WHERE i.note LIKE '%canary:' || substr(e.path, 4, 12) || '%'
-      AND i.ip_hash || '|' || COALESCE(i.user_agent, '') IN (SELECT v FROM own)) THEN path END) AS canary_links_followed
+    SELECT 1 FROM own_notes o WHERE o.note LIKE '%canary:' || substr(e.path, 4, 12) || '%') THEN path END) AS canary_links_followed
 FROM e`;
 
 export type Stats = {
@@ -71,7 +78,7 @@ const headers = {
   "x-content-type-options": "nosniff"
 };
 
-// Serves kv['stats'] while it is younger than CACHE_SECONDS; otherwise recomputes and stores it.
+// Serves kv['stats'] while it is younger than CACHE_SECONDS (six hours); otherwise recomputes and stores it.
 // Exported for scripts/stats-test.mjs, which counts how often compute runs.
 export async function statsBody(env: Env, now = Date.now(), recompute: (env: Env) => Promise<Stats> = compute): Promise<string> {
   try {

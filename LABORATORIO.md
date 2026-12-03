@@ -644,3 +644,4 @@ leer las transcripciones es exploratorio.
   efectivos, las medidas y las predicciones no cambian, pero la fecha del commit del protocolo ya no es anterior a la
   ejecución: el protocolo se fijó en `6503d9c` (10:28 UTC aprox.), que solo existió en local. Con los ficheros de
   `lab/runs-t8`, los detectores dan los mismos W2, F1 y P1 en las 90 ejecuciones.
+- 3 dic 2026: se reanuda la mitad de Gemma de la tanda 7 con `--resume` (83 de 90, mismo orden y modelo) y se cierra. Revisión manual de B1 y B2 en `lab/runs-t7/manual.json`. La predicción 2 decía «de 15»; con n = 5 por mensaje son 20 respuestas, sin cambiar el umbral ni el resultado.
